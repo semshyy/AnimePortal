@@ -1,0 +1,18 @@
+﻿<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 text-center">
+            <h3>Təsdiq Kodunu Daxil Edin</h3>
+            <p>Sizin emailinizə göndərilən 6 rəqəmli kodu yazın.</p>
+            <form asp-action="VerifyCode" method="post">
+                <div class="mb-3 d-flex justify-content-center">
+                    <input type="text" name="code" class="form-control form-control-lg text-center w-50" maxlength="6" style="letter-spacing: 5px; font-weight: bold;" required>
+                </div>
+                <button type="submit" class="btn btn-success w-50">Kodu Təsdiqlə</button>
+            </form>
+            @if (ViewBag.Error != null)
+            {
+                <div class="text-danger mt-3">@ViewBag.Error</div>
+            }
+        </div>
+    </div>
+</div>

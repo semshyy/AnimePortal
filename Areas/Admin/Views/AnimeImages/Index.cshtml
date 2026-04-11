@@ -1,0 +1,87 @@
+﻿@model List<AnimeImage>
+@{
+    ViewData["Title"] = "Gallery Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="padding-top: 50px; padding-bottom: 50px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">@ViewBag.AnimeTitle - Gallery</h2>
+        <a href="/Admin/Animes" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card bg-dark text-white p-4" style="border: 1px solid #333;">
+                <h4 class="mb-3">Add New Image</h4>
+                <form asp-action="Create" enctype="multipart/form-data" method="post">
+                    <input type="hidden" name="animeId" value="@ViewBag.AnimeId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Image File:</label>
+                        <input type="file" name="photo" class="form-control bg-secondary text-white border-0" required accept="image/*" />
+                        <small class="text-muted">Recommended size: 1920x1080</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 mt-2">
+                        <i class="fa fa-upload"></i> Upload Now
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card bg-dark text-white p-4" style="border: 1px solid #333;">
+                <h4 class="mb-4">Current Gallery</h4>
+                <div class="row">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var img in Model)
+                        {
+                            <div class="col-md-4 mb-4">
+                                <div class="position-relative border border-secondary rounded overflow-hidden">
+                                    <img src="@img.ImageUrl" class="img-fluid" style="height: 150px; width: 100%; object-fit: cover;">
+
+                                    <div class="p-2 bg-dark">
+                                        <form asp-action="Delete" asp-route-id="@img.Id" method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this image?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="fa fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-5">
+                            <i class="fa fa-image fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No images found in gallery.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #0b0c2a;
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+    .form-control:focus {
+        background-color: #2b2d5c;
+        color: white;
+        box-shadow: none;
+        border: 1px solid #e53637;
+    }
+</style>

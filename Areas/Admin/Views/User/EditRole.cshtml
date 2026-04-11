@@ -1,0 +1,46 @@
+﻿@using AnimePortal.Areas.Admin.ViewModels
+@model UserRoleVM
+<div class="container-fluid">
+    <h3 class="mb-4">
+        @Model.User.Name @Model.User.Surname
+    </h3>
+
+    <table class="table table-dark table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>Role</th>
+                <th style="width:160px">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model.Roles)
+            {
+                <tr>
+                    <td>@role</td>
+                    <td>
+                        <form asp-area="Admin"
+                              asp-controller="User"
+                              asp-action="RemoveRole"
+                              method="post"
+                              style="display:inline">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="userId" value="@Model.User.Id" />
+                            <input type="hidden" name="role" value="@role" />
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to remove this role?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back</a>
+
+</div>

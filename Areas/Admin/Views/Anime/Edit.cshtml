@@ -1,0 +1,104 @@
+﻿@model Anime
+
+@{
+    if (ViewBag.error != null)
+    {
+        <p class="alert alert-danger">@ViewBag.error</p>
+    }
+}
+<div class="container-fluid">
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input type="text" asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" id="nana" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Duration"></label>
+            <input type="text" asp-for="Duration" class="form-control" />
+            <span asp-validation-for="Duration" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Type"></label>
+            <input type="text" asp-for="Type" class="form-control" />
+            <span asp-validation-for="Type" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Studio"></label>
+            <input type="text" asp-for="Studio" class="form-control" />
+            <span asp-validation-for="Studio" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ReleaseDate"></label>
+            <input type="date" asp-for="ReleaseDate" class="form-control" />
+            <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Status"></label>
+            <input type="text" asp-for="Status" class="form-control" />
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Quality"></label>
+            <input type="text" asp-for="Quality" class="form-control" />
+            <span asp-validation-for="Quality" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Rating"></label>
+            <input type="number" asp-for="Rating" class="form-control" />
+            <span asp-validation-for="Rating" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label for="photo">Photo</label>
+            <input type="file" id="photo" name="photo" class="form-control" />
+        </div>
+
+        <div>
+            <label>Categories</label>
+            @foreach (var item in (SelectList)ViewBag.categories)
+            {
+                bool isChecked = Model.AnimeCategories != null &&
+                Model.AnimeCategories.Any(ac => ac.CategoryId == int.Parse(item.Value));
+                <div>
+                    <input type="checkbox" name="SelectedCategoryIds"
+                           value="@item.Value"
+                           @(isChecked ? "checked" : "") />
+                    <label>@item.Text</label>
+                </div>
+            }
+        </div>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Editor"))
+        {
+            <div class="form-group">
+                <label asp-for="IsActive"></label>
+                <input type="checkbox" asp-for="IsActive" />
+            </div>
+        }
+
+        <button type="submit" class="btn btn-success btn-lg shadow-sm w-10">Edit</button>
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="//cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('nana');
+    </script>
+}

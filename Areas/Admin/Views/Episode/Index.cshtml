@@ -1,0 +1,47 @@
+﻿@model List<AnimePortal.Models.Episode>
+<div class="container-fluid">
+    <a href="/admin/episode/create" class="btn btn-dark mb-2">Create Episode</a>
+
+    <table class="table table-dark table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Episode #</th>
+                <th>Anime</th>
+                <th>Video</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Title</td>
+                    <td>@item.EpisodeNumber</td>
+                    <td>@item.Anime?.Title</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.VideoUrl))
+                        {
+                            <video width="200" controls>
+                                <source src="@item.VideoUrl" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        }
+                    </td>
+                    <td>
+                        <a href="/admin/episode/edit/@item.Id" class="btn btn-warning btn-sm">Edit</a>
+
+                        <form method="post" asp-action="Delete" asp-route-id="@item.Id" style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this episode?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+

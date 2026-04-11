@@ -1,0 +1,214 @@
+﻿@model List<Anime>
+
+<style>
+    /* Ümumi cədvəl dizaynı */
+    .table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        margin-top: 15px;
+    }
+    
+    .table th {
+        vertical-align: middle;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: #adb5bd;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+
+    /* Şəkil dizaynı */
+    .anime-thumbnail {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    /* Gizli detal sətri üçün dizayn */
+    .details-row {
+        display: none; /* Başlanğıcda gizli olur */
+        background-color: #2b3035;
+    }
+
+    .details-content {
+        padding: 20px;
+        border-radius: 6px;
+        background-color: #343a40;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    /* Detal məlumatlarının siyahısı */
+    .details-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+    .details-list li {
+        padding: 5px 0;
+        border-bottom: 1px solid #495057;
+        font-size: 0.9rem;
+    }
+
+    .details-list li:last-child {
+        border-bottom: none;
+    }
+
+    .details-list strong {
+        color: #17a2b8; /* İnfo rəngi */
+        margin-right: 8px;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Düymələrin boşluqları */
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+    }
+    .action-buttons .btn-details {
+        grid-column: span 2; /* Details düyməsi tam eni tutsun */
+    }
+</style>
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="text-light m-0">Anime Management</h3>
+    <a href="/admin/anime/create" class="btn btn-primary"><i class="ti ti-plus"></i> Create New Anime</a>
+</div>
+
+<div class="table-container">
+    <table class="table table-dark table-hover mb-0">
+        <thead class="thead-dark">
+            <tr>
+                <th style="width: 5%;">#</th>
+                <th style="width: 10%;">Image</th>
+                <th style="width: 20%;">Title</th>
+                <th style="width: 20%;">Category</th>
+                <th style="width: 10%;">Status</th>
+                <th style="width: 25%;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.Id</strong></td>
+                    <td>
+                        <img src="@item.ImageUrl" alt="@item.Title" class="anime-thumbnail" />
+                    </td>
+                    <td>
+                        <h6 class="mb-0 text-white">@item.Title</h6>
+                    </td>
+                    <td>
+                        @foreach (var category in item.AnimeCategories)
+                        {
+                            <span class="badge badge-info mr-1 mb-1">@category.Category.CategoryName</span>
+                        }
+                    </td>
+                    <td>
+                        <span class="badge @(item.IsActive ? "badge-success" : "badge-danger") p-2">
+                            @(item.IsActive ? "Active" : "Deactive")
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-secondary btn-sm btn-details" onclick="toggleDetails(@item.Id, this)">
+                                <i class="ti ti-eye"></i> Show Details
+                            </button>
+                            
+                            <a href="/Admin/AnimeImages/Index?animeId=@item.Id" class="btn btn-info btn-sm">
+                                <i class="ti ti-photo"></i> Gallery
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm text-dark">
+                                <i class="ti ti-pencil"></i> Edit
+                            </a>
+
+                            @if (item.IsActive)
+                            {
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="margin: 0; grid-column: span 2;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm w-100"
+                                            onclick="return confirm('Are you sure you want to delete this anime?');">
+                                        <i class="ti ti-trash"></i> Delete
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Restore" asp-route-id="@item.Id" method="post" style="margin: 0; grid-column: span 2;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-success btn-sm w-100"
+                                            onclick="return confirm('Are you sure you want to restore this anime?');">
+                                        <i class="ti ti-reload"></i> Restore
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="details-row" id="details-@item.Id">
+                    <td colspan="6" class="p-0 border-0">
+                        <div class="details-content m-3">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5 class="text-info border-bottom border-secondary pb-2">Description</h5>
+                                    <p class="text-light mt-2" style="line-height: 1.6;">
+                                        @Html.Raw(string.IsNullOrEmpty(item.Description) ? "No description available." : item.Description)
+                                    </p>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <h5 class="text-info border-bottom border-secondary pb-2">Information</h5>
+                                    <ul class="details-list text-light mt-2">
+                                        <li><strong>Rating:</strong> <span class="badge badge-warning text-dark">@item.Rating</span></li>
+                                        <li><strong>Duration:</strong> @item.Duration</li>
+                                        <li><strong>Type:</strong> @item.Type</li>
+                                        <li><strong>Studio:</strong> @item.Studio</li>
+                                        <li><strong>Release Date:</strong> @(item.ReleaseDate?.ToString("dd MMM yyyy") ?? "N/A")</li>
+                                        <li><strong>Quality:</strong> @item.Quality</li>
+                                        <li><strong>Anime Status:</strong> @item.Status</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+</div>
+
+
+<script>
+    function toggleDetails(id, btnElement) {
+        // Hədəf detal sətrini tapırıq
+        var detailsRow = document.getElementById('details-' + id);
+        
+        // Ekranda görünməsini idarə edirik
+        if (detailsRow.style.display === 'none' || detailsRow.style.display === '') {
+            detailsRow.style.display = 'table-row';
+            btnElement.innerHTML = '<i class="ti ti-eye-off"></i> Hide Details';
+            btnElement.classList.replace('btn-secondary', 'btn-light');
+            btnElement.classList.add('text-dark');
+        } else {
+            detailsRow.style.display = 'none';
+            btnElement.innerHTML = '<i class="ti ti-eye"></i> Show Details';
+            btnElement.classList.replace('btn-light', 'btn-secondary');
+            btnElement.classList.remove('text-dark');
+        }
+    }
+</script>

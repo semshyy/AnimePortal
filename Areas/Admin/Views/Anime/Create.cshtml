@@ -1,0 +1,100 @@
+﻿@model Anime
+
+@{
+    if (ViewBag.error != null)
+    {
+        <p class="alert alert-danger">@ViewBag.error</p>
+    }
+
+}
+<div class="container-fluid">
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input type="text" asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea type="text" asp-for="Description" id="nana" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+
+        <div class="form-group">
+            <label asp-for="Duration"></label>
+            <input type="text" asp-for="Duration" class="form-control" />
+            <span asp-validation-for="Duration" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Type"></label>
+            <input type="text" asp-for="Type" class="form-control" />
+            <span asp-validation-for="Type" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Studio"></label>
+            <input type="text" asp-for="Studio" class="form-control" />
+            <span asp-validation-for="Studio" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="ReleaseDate"></label>
+            <input type="date" asp-for="ReleaseDate" class="form-control" />
+            <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Status"></label>
+            <input type="text" asp-for="Status" class="form-control" />
+            <span asp-validation-for="Status" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Quality"></label>
+            <input type="text" asp-for="Quality" class="form-control" />
+            <span asp-validation-for="Quality" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label asp-for="Rating"></label>
+            <input type="number" step="0.1" asp-for="Rating" class="form-control" />
+            <span asp-validation-for="Quality" class="text-danger"></span>
+
+        </div>
+        <div class="form-group">
+            <label for="photo">Photo</label>
+            <input type="file" id="photo" name="photo" class="form-control" />
+
+        </div>
+        <div>
+            <label>Categories</label>
+            @for (int i = 0; i < ((SelectList)ViewBag.categories).Count(); i++)
+            {
+                var item = ((SelectList)ViewBag.categories).ElementAt(i);
+
+
+                <div>
+                    <input type="checkbox"
+                           name="SelectedCategoryIds"
+                           value="@item.Value" />
+                    <label>@item.Text</label>
+                </div>
+            }
+        </div>
+
+        }
+        <button type="submit" class=" btn btn-success btn-lg shadow-sm w-10">Create</button>
+
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="//cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace( 'nana' );
+    </script>
+}

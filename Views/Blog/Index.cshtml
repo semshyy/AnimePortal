@@ -1,0 +1,63 @@
+﻿@using AnimePortal.Models
+@model IEnumerable<Blog>
+
+<section class="normal-breadcrumb set-bg" data-setbg="img/normal-breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="normal__breadcrumb__text">
+                    <h2>Our Blog</h2>
+                    <p>Welcome to the official Anime blog.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="blog spad">
+    <div class="container">
+        <div class="row">
+            @{
+                // Blogları sol və sağ tərəfə bölmək üçün məntiq
+                int half = (int)Math.Ceiling(Model.Count() / 2.0);
+                var leftSide = Model.Take(half);
+                var rightSide = Model.Skip(half);
+            }
+
+            <div class="col-lg-6">
+                <div class="row">
+                    @foreach (var item in leftSide)
+                    {
+                        @* Əgər Size Large-dırsa bütün sətiri (col-12) tutur, Small-dırsa yarısını (col-6) *@
+                        <div class="@(item.Size == BlogSize.Large ? "col-lg-12" : "col-lg-6 col-md-6 col-sm-6")">
+                            <div class="blog__item @(item.Size == BlogSize.Small ? "small__item" : "") set-bg"
+                                 data-setbg="@item.ImageUrl">
+                                <div class="blog__item__text">
+                                    <p><span class="icon_calendar"></span> @item.Date.ToString("dd MMMM yyyy")</p>
+                                    <h4><a asp-controller="BlogDetails" asp-action="Details" asp-route-id="@item.Id" >@item.Title</a></h4>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="row">
+                    @foreach (var item in rightSide)
+                    {
+                        <div class="@(item.Size == BlogSize.Large ? "col-lg-12" : "col-lg-6 col-md-6 col-sm-6")">
+                            <div class="blog__item @(item.Size == BlogSize.Small ? "small__item" : "") set-bg"
+                                 data-setbg="@item.ImageUrl">
+                                <div class="blog__item__text">
+                                    <p><span class="icon_calendar"></span> @item.Date.ToString("dd MMMM yyyy")</p>
+                                    <h4><a asp-controller="BlogDetails" asp-action="Details" asp-route-id="@item.Id">@item.Title</a></h4>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>

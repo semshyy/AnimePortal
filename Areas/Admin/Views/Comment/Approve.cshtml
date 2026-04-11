@@ -1,0 +1,18 @@
+﻿@model AnimePortal.Models.Comment
+<div class="container-fluid">
+    <div class="container mt-5">
+        <div class="card border-success shadow">
+            <div class="card-header bg-success text-white">Confirm Approval</div>
+            <div class="card-body">
+                <p>Do you want to show this comment on the site?</p>
+                <blockquote class="blockquote bg-light p-3">"@Model.Content"</blockquote>
+
+                <form asp-action="ApproveConfirmed" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-success">Yes, Approve It</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

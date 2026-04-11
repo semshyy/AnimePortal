@@ -1,0 +1,209 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flexy Free Bootstrap Admin Template by WrapPixel</title>
+    <link rel="shortcut icon" type="image/png" href="~/admin/assets/images/logos/favicon.png" />
+    <link rel="stylesheet" href="~/admin/assets/css/styles.min.css" />
+</head>
+
+<body>
+    <!--  Body Wrapper -->
+    <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+         data-sidebar-position="fixed" data-header-position="fixed">
+
+        <!--  App Topstrip -->
+        <div class="app-topstrip bg-dark py-6 px-3 w-100 d-lg-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center justify-content-center gap-5 mb-2 mb-lg-0">
+                <a class="d-flex justify-content-center" href="#">
+                    <img src="~/admin/assets/images/logos/logo-wrappixel.svg" alt="" width="150">
+                </a>
+            </div>
+
+            
+
+        </div>
+        <!-- Sidebar Start -->
+        <aside class="left-sidebar">
+            <!-- Sidebar scroll-->
+            <div>
+                <div class="brand-logo d-flex align-items-center justify-content-between">
+                    <a href="./index.html" class="text-nowrap logo-img">
+                        <img src="~/admin/assets/images/logos/logo.svg" alt="" />
+                    </a>
+                    <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
+                        <i class="ti ti-x fs-6"></i>
+                    </div>
+                </div>
+                <!-- Sidebar navigation-->
+                <nav class="sidebar-nav scroll-sidebar" data-simplebar="">
+                    <ul id="sidebarnav">
+                        <li class="nav-small-cap">
+                            <iconify-icon icon="solar:menu-dots-linear" class="nav-small-cap-icon fs-4"></iconify-icon>
+                            <span class="hide-menu">Home</span>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/profile/" aria-expanded="false">
+                                <i class="ti ti-user"></i>
+                                <span class="hide-menu">Profile</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/category" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Category</span>
+                            </a>
+                        </li>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/role" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Roles</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/user" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Users</span>
+                            </a>
+                        </li
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/anime" aria-expanded="false">
+                                
+                                <span class="hide-menu"></span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/anime" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Anime</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/episode" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Episode</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/comment" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Comment</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/blog" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Blog</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="/admin/quiz/Index/" aria-expanded="false">
+                                <i class="ti ti-atom"></i>
+                                <span class="hide-menu">Quiz</span>
+                            </a>
+                        </li>
+
+                        <!-- ---------------------------------- -->
+                        <!-- Dashboard -->
+                        <!-- ---------------------------------- -->
+                        <li class="sidebar-item">
+                            
+                        </li>
+                        
+                     
+
+
+                       
+                    </ul>
+                </nav>
+                <!-- End Sidebar navigation -->
+            </div>
+            <!-- End Sidebar scroll-->
+        </aside>
+        <!--  Sidebar End -->
+        <!--  Main wrapper -->
+        <div class="body-wrapper">
+            <!--  Header Start -->
+            <header class="app-header">
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <ul class="navbar-nav">
+                        <li class="nav-item d-block d-xl-none">
+                            <a class="nav-link sidebartoggler " id="headerCollapse" href="javascript:void(0)">
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                        
+                        <a class="btn btn-primary" href="/home/index/">Back to site</a>
+                    </ul>
+                    <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
+                        <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end">
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                var user = await UserManager.GetUserAsync(User);
+
+                                <li class="nav-item dropdown">
+                                <a class="nav-link " href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                        @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                                        {
+                                            <img src="@user.AvatarUrl" alt="profile" width="35" height="35" class="rounded-circle">
+                                        }
+                                        else
+                                        {
+                                            <img src="/uploads/default-user.svg.png" alt="Default Profile" class="user-avatar">
+                                        }
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+                                    <div class="message-body">
+                                        <a asp-area="Admin" asp-controller="Profile" asp-action="Index" class="d-flex align-items-center gap-2 dropdown-item">
+                                            <i class="ti ti-user fs-6"></i>
+                                            <p class="mb-0 fs-3">My Profile</p>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="d-flex align-items-center gap-2 dropdown-item">
+                                            <i class="ti ti-mail fs-6"></i>
+                                            <p class="mb-0 fs-3">Dashboard</p>
+                                        </a>
+                                        
+                                        <form asp-area="Home" asp-controller="Login" asp-action="Logout" method="post" >
+                                            <button class="btn btn-outline-primary mx-3 mt-2 d-block" type="submit">Logout</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </li>
+                            }
+                            
+                        </ul>
+                    </div>
+                </nav>
+            </header>
+            <!--  Header End -->
+            <div class="body-wrapper-inner">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    <script src="~/admin/assets/libs/jquery/dist/jquery.min.js"></script>
+    <script src="~/admin/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/assets/js/sidebarmenu.js"></script>
+    <script src="~/admin/assets/js/app.min.js"></script>
+    <script src="~/admin/assets/libs/simplebar/dist/simplebar.js"></script>
+    <script
+    @await RenderSectionAsync("Scripts",required:false)
+    <!-- solar icons -->
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+</body>
+
+</html>

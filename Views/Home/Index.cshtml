@@ -1,0 +1,235 @@
+﻿@using AnimePortal.ViewModels
+@model HomeVM
+
+<section class="hero">
+    <div class="container">
+        <div class="hero__slider owl-carousel">
+            @foreach (var item in Model.SliderAnimes)
+            {
+                <div class="hero__items set-bg" data-setbg="@item.ImageUrl">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="hero__text">
+                                <div class="label">
+                                    @if (item.AnimeCategories != null && item.AnimeCategories.Any())
+                                    {
+                                        @foreach (var cat in item.AnimeCategories)
+                                        {
+                                            @cat.Category?.CategoryName
+                                            @if (cat != item.AnimeCategories.Last())
+                                            {
+                                                <span>, </span>
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <h2>@item.Title</h2>
+                                
+                                <a asp-controller="AnimeWatching"
+                                   asp-action="Watch"
+                                   asp-route-animeId="@item.Id">
+                                    <span>Watch Now</span> <i class="fa fa-angle-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+<section class="product spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+
+                <div class="trending__product">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-8">
+                            <div class="section-title">
+                                <h4>Trending Now</h4>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-sm-4">
+                            <div class="btn__all">
+                                <a href="/Categories/Category">View All</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @foreach (var item in Model.TrendingNow)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="product__item">
+                                    <div class="product__item__pic set-bg" data-setbg="@item.ImageUrl">
+                                        <div class="ep">@(item.Episodes?.Count() ?? 0) EP </div>
+                                        <div class="comment"><i class="fa fa-comments"></i> @(item.Comments?.Count() ?? 0)</div>
+                                        <div class="view"><i class="fa fa-eye"></i> @item.Views</div>
+                                    </div>
+                                    <div class="product__item__text">
+                                        <ul><li>Active</li><li>Movie</li></ul>
+                                        <h5><a href="/AnimeDetails/Detail/@item.Id">@item.Title</a></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="popular__product">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-8">
+                            <div class="section-title">
+                                <h4>Popular Shows</h4>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        @foreach (var item in Model.SliderAnimes)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="product__item">
+                                    <div class="product__item__pic set-bg" data-setbg="@item.ImageUrl">
+                                        <div class="ep">@(item.Episodes?.Count() ?? 0) EP </div>
+                                        <div class="comment"><i class="fa fa-comments"></i> @(item.Comments?.Count() ?? 0)</div>
+                                        <div class="view"><i class="fa fa-eye"></i> @item.Views</div>
+                                    </div>
+                                    <div class="product__item__text">
+                                        <h5><a href="/AnimeDetails/Detail/@item.Id">@item.Title</a></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="recent__product">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-8">
+                            <div class="section-title">
+                                <h4>Recently Added Shows</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @foreach (var item in Model.RecentlyAddedShows)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="product__item">
+                                    <div class="product__item__pic set-bg" data-setbg="@item.ImageUrl">
+                                        <div class="ep">@(item.Episodes?.Count() ?? 0) EP </div>
+                                        <div class="comment"><i class="fa fa-comments"></i> @(item.Comments?.Count() ?? 0)</div>
+                                        <div class="view"><i class="fa fa-eye"></i> @item.Views</div>
+                                    </div>
+                                    <div class="product__item__text">
+                                        <h5><a href="/AnimeDetails/Detail/@item.Id">@item.Title</a></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="live__product">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-8">
+                            <div class="section-title">
+                                <h4>Release Date</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @foreach (var item in Model.LiveAction)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="product__item">
+                                    <div class="product__item__pic set-bg" data-setbg="@item.ImageUrl">
+                                        <div class="ep">@(item.Episodes?.Count() ?? 0) EP </div>
+                                        <div class="comment"><i class="fa fa-comments"></i> @(item.Comments?.Count() ?? 0)</div>
+                                        <div class="view"><i class="fa fa-eye"></i> @item.Views</div>
+                                    </div>
+                                    <div class="product__item__text">
+                                        <h5><a href="/AnimeDetails/Detail/@item.Id">@item.Title</a></h5>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div> <div class="col-lg-4 col-md-6 col-sm-8">
+                <div class="product__sidebar">
+
+                    <div class="product__sidebar__view">
+                        <div class="section-title">
+                            <h5>Top Views</h5>
+                        </div>
+                        <div class="filter__gallery">
+                            @if (ViewBag.TopAnimes != null)
+                            {
+                                @foreach (var item in (List<Anime>)ViewBag.TopAnimes)
+                                {
+                                    <div class="product__sidebar__view__item set-bg" data-setbg="@item.ImageUrl"
+                                         style="background-image: url('@item.ImageUrl'); background-size: cover; background-position: center; height: 190px; position: relative; margin-bottom: 20px; border-radius: 5px;">
+
+                                        <div class="ep" style="background: #e53637; color: #ffffff; font-size: 13px; padding: 2px 12px; border-radius: 4px; position: absolute; left: 10px; top: 10px;">
+                                            @(item.Episodes?.Count ?? 0) EP
+                                        </div>
+
+                                        <div class="view" style="background: rgba(0, 0, 0, 0.5); color: #ffffff; font-size: 13px; padding: 2px 10px; border-radius: 4px; position: absolute; right: 10px; top: 10px;">
+                                            <i class="fa fa-eye"></i> @item.Views
+                                        </div>
+
+                                        <h5 style="position: absolute; bottom: 15px; left: 0; width: 100%; padding: 0 15px;">
+                                            <a asp-controller="AnimeDetails" asp-action="Detail" asp-route-id="@item.Id"
+                                               style="color: #ffffff; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); text-decoration: none;">@item.Title</a>
+                                        </h5>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="product__sidebar__comment">
+                        <div class="section-title">
+                            <h5>New Comment</h5>
+                        </div>
+
+                        @foreach (var item in Model.NewComment)
+                        {
+                            <div class="product__sidebar__comment__item" style="display: flex; margin-bottom: 20px; align-items: flex-start;">
+
+                                <div class="product__sidebar__comment__item__pic">
+                                    <img src="@item.ImageUrl" alt="" style="width: 100px; height: 100px; object-fit: cover; border-radius: 5px;">
+                                </div>
+
+                                <div class="product__sidebar__comment__item__text" style="padding-left: 15px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; gap: 10px;">
+                                        <li style="background: #e53637; color: #ffffff; padding: 2px 12px; border-radius: 15px; font-size: 10px; font-weight: bold;">Active</li>
+
+                                        <li style="background: #3d3d3d; color: #ffffff; padding: 2px 12px; border-radius: 15px; font-size: 10px; font-weight: bold;">Movie</li>
+                                    </ul>
+                                    
+
+                                    <h5 style="margin: 5px 0;">
+                                        <a href="/AnimeDetails/Detail/@item.Id" style="color: #ffffff; text-decoration: none;">@item.Title</a>
+                                    </h5>
+
+                                    <span style="color: #b7b7b7; font-size: 12px;">
+                                        <i class="fa fa-eye"></i> @item.Views Views
+                                    </span>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section> 

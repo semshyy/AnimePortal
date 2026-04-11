@@ -1,0 +1,67 @@
+﻿@using AnimePortal.Areas.Admin.ViewModels
+@model QuestionCreateVM
+
+@{
+    ViewData["Title"] = "Yeni Sual Yarat";
+}
+<div class="container-fluid">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4><i class="fas fa-plus-circle"></i> Yeni Sual Əlavə Et</h4>
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="Create" method="post">
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Sualın Mətni:</label>
+                                <textarea asp-for="QuestionText" class="form-control" rows="3" placeholder="Məsələn: Luffy-nin gəmisi hansıdır?" required></textarea>
+                            </div>
+
+                            <hr />
+                            <label class="form-label fw-bold mb-3">Variantlar (Düzgün olanı işarələyin):</label>
+
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                <div class="input-group mb-3">
+                                    <div class="input-group-text">
+                                        <input class="form-check-input mt-0" type="radio" value="@i" name="CorrectOptionIndex" @(i == 0 ? "checked" : "") required>
+                                    </div>
+                                    <span class="input-group-text">@( (char)('A' + i) )</span>
+                                    <input type="text" name="Options[@i]" class="form-control" placeholder="Variant @(i + 1)" required>
+                                </div>
+                            }
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-success btn-lg">Sualı Yadda Saxla</button>
+                                <a asp-action="Index" class="btn btn-outline-secondary">Ləğv et</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .input-group-text {
+        background-color: #f8f9fa;
+        min-width: 45px;
+        justify-content: center;
+    }
+
+    .form-check-input:checked {
+        background-color: #198754;
+        border-color: #198754;
+    }
+
+    textarea:focus, input:focus {
+        box-shadow: none !important;
+        border-color: #0d6efd !important;
+    }
+</style>

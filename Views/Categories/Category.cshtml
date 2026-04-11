@@ -1,0 +1,230 @@
+﻿@model List<Anime>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Header-dəki başlığı dinamikləşdirmək üçün
+    string currentCategoryName = "All Animes";
+    if (ViewBag.CurrentCategoryId != null && (int)ViewBag.CurrentCategoryId > 0)
+    {
+        var cats = ViewBag.Categories as List<Category>;
+        var activeCat = cats?.FirstOrDefault(c => c.Id == (int)ViewBag.CurrentCategoryId);
+        if (activeCat != null) currentCategoryName = activeCat.CategoryName;
+    }
+}
+
+<div class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__links">
+                    <a href="/"><i class="fa fa-home" style="color: #ff2d33;"></i> Home</a>
+                    <a href="/Categories/Category">Categories</a>
+                    <span>@currentCategoryName</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row align-items-center mt-4" style="border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px;">
+            <div class="col-lg-6 col-md-6 col-6">
+                <div class="section-title">
+                    <h4 style="border-left: 3px solid #ff2d33; padding-left: 15px; color: #ffffff; text-transform: uppercase; font-weight: 700; margin-bottom: 0;">
+                        @currentCategoryName
+                    </h4>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-6">
+                <div class="filter__controls d-flex align-items-center justify-content-end">
+                    <span style="color: #ffffff; margin-right: 15px; font-size: 15px;">Order by:</span>
+                    <select id="sortSelect" onchange="changeFilter(this.value)" style="background: #ffffff; color: #333; border: none; padding: 5px 15px; font-weight: 600; cursor: pointer; border-radius: 2px;">
+                        <option value="" selected="@(ViewBag.CurrentOrder == "")">Default</option>
+                        <option value="A-Z" selected="@(ViewBag.CurrentOrder == "A-Z")">A-Z</option>
+                        <option value="1-10" selected="@(ViewBag.CurrentOrder == "1-10")">1-10</option>
+                        <option value="10-50" selected="@(ViewBag.CurrentOrder == "10-50")">10-50</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        @* --- YENİ: KATEQORİYA FİLTRLƏRİ DÜYMƏLƏRİ --- *@
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="category-filters" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <a href="@Url.Action("Category", new { id = 0, order = ViewBag.CurrentOrder })"
+                       class="btn btn-sm"
+                       style="background: @(ViewBag.CurrentCategoryId == null || (int)ViewBag.CurrentCategoryId == 0 ? "#ff2d33" : "rgba(255,255,255,0.1)"); color: white; border: none;">
+                        All
+                    </a>
+
+                    @if (ViewBag.Categories != null)
+                    {
+                        @foreach (var cat in (List<Category>)ViewBag.Categories)
+                        {
+                            <a href="@Url.Action("Category", new { id = cat.Id, order = ViewBag.CurrentOrder })"
+                               class="btn btn-sm"
+                               style="background: @(ViewBag.CurrentCategoryId != null && (int)ViewBag.CurrentCategoryId == cat.Id ? "#ff2d33" : "rgba(255,255,255,0.1)"); color: white; border: none; transition: 0.3s;">
+                                @cat.CategoryName
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="product-page spad">
+    <div class="container">
+        <div class="row">
+            @* --- SOL TƏRƏF (8 hissəlik yer) --- *@
+            <div class="col-lg-8">
+                <div class="product__page__content">
+                    <div class="row">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <div class="col-lg-4 col-md-6 col-sm-6">
+                                    <div class="product__item">
+                                        <div class="product__item__pic set-bg" data-setbg="@item.ImageUrl">
+                                            <div class="ep">@(item.Episodes?.Count ?? 0) ep</div>
+                                            <div class="comment"><i class="fa fa-comments"></i> @(item.Comments?.Count ?? 0)</div>
+                                            <div class="view"><i class="fa fa-eye"></i> @(item.Views ?? 0)</div>
+                                        </div>
+                                        <div class="product__item__text">
+                                            <ul style="list-style: none; padding: 0; margin: 10px 0 5px 0; display: flex; gap: 5px;">
+                                                @if (item.IsActive)
+                                                {
+                                                    <li style="background: rgba(255, 255, 255, 0.2); color: white; padding: 1px 10px; border-radius: 4px; font-size: 10px; font-weight: bold;">
+                                                        Active
+                                                    </li>
+                                                }
+                                                else
+                                                {
+                                                    <li style="background: rgba(255, 255, 255, 0.2); color: #ccc; padding: 1px 10px; border-radius: 4px; font-size: 10px; font-weight: bold;">
+                                                        Passive
+                                                    </li>
+                                                }
+
+                                                <li style="background: rgba(255, 255, 255, 0.2); color: white; padding: 1px 10px; border-radius: 4px; font-size: 10px; font-weight: bold;">
+                                                    Movie
+                                                </li>
+                                            </ul>
+
+                                            <h5 style="margin-top: 5px;">
+                                                <a asp-controller="AnimeDetails" asp-action="Detail" asp-route-id="@item.Id" style="color: #ffffff; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); text-decoration: none;">@item.Title</a>
+                                            </h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="col-12 text-center my-5">
+                                <h5 style="color: white;">Bu kateqoriyada anime tapılmadı.</h5>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* --- DİNAMİK PAGINATION --- *@
+                @if (ViewBag.TotalPages != null && (int)ViewBag.TotalPages > 1)
+                {
+                    <div class="product__pagination">
+                        @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+                        {
+                            <a href="@Url.Action("Category", new { id = ViewBag.CurrentCategoryId, page = i, order = ViewBag.CurrentOrder })"
+                               class="@(i == (int)ViewBag.CurrentPage ? "current-page" : "")">@i</a>
+                        }
+
+                        @if ((int)ViewBag.CurrentPage < (int)ViewBag.TotalPages)
+                        {
+                            <a href="@Url.Action("Category", new { id = ViewBag.CurrentCategoryId, page = (int)ViewBag.CurrentPage + 1, order = ViewBag.CurrentOrder })">
+                                <i class="fa fa-angle-double-right"></i>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            @* --- SAĞ TƏRƏF (Sidebar - 4 hissəlik yer) --- *@
+            <div class="col-lg-4 col-md-6 col-sm-8">
+                <div class="product__sidebar">
+                    <div class="product__sidebar__view">
+                        <div class="section-title">
+                            <h5>Top Views</h5>
+                        </div>
+                        
+
+                        <div class="filter__gallery">
+                            @if (ViewBag.TopAnimes != null)
+                            {
+                                @foreach (var item in (List<Anime>)ViewBag.TopAnimes)
+                                {
+                                    <div class="product__sidebar__view__item set-bg" data-setbg="@item.ImageUrl"
+                                         style="background-image: url('@item.ImageUrl'); background-size: cover; background-position: center; height: 190px; position: relative; margin-bottom: 20px; border-radius: 5px;">
+
+                                        <div class="ep" style="background: #e53637; color: #ffffff; font-size: 13px; padding: 2px 12px; border-radius: 4px; position: absolute; left: 10px; top: 10px;">
+                                            @(item.Episodes?.Count ?? 0) EP
+                                        </div>
+
+                                        <div class="view" style="background: rgba(0, 0, 0, 0.5); color: #ffffff; font-size: 13px; padding: 2px 10px; border-radius: 4px; position: absolute; right: 10px; top: 10px;">
+                                            <i class="fa fa-eye"></i> @item.Views
+                                        </div>
+
+                                        <h5 style="position: absolute; bottom: 15px; left: 0; width: 100%; padding: 0 15px;">
+                                            <a asp-controller="AnimeDetails" asp-action="Detail" asp-route-id="@item.Id"
+                                               style="color: #ffffff; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); text-decoration: none;">@item.Title</a>
+                                        </h5>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    @* New Comment Bölməsi *@
+                    <div class="product__sidebar__comment">
+                        <div class="section-title">
+                            <h5>New Comment</h5>
+                        </div>
+                        @if (ViewBag.RecentComments != null)
+                        {
+                            @foreach (var comm in (List<Comment>)ViewBag.RecentComments)
+                            {
+                                @* Əgər rəyin aid olduğu anime yoxdursa, bu bloku heç göstərmə *@
+                                if (comm.Anime != null)
+                                {
+                                    <div class="product__sidebar__comment__item">
+                                        <div class="product__sidebar__comment__item__pic">
+                                            @* Şəkil yoxdursa qara qalmasın deyə default bir şəkil qoyuruq *@
+                                            <img src="@(string.IsNullOrEmpty(comm.Anime.ImageUrl) ? "/img/no-image.jpg" : comm.Anime.ImageUrl)"
+                                                                          style="width: 70px; height: 100px; object-fit: cover;">
+                                        </div>
+                                        <div class="product__sidebar__comment__item__text">
+                                            <ul>
+                                                <li>@(comm.Anime.IsActive ? "Active" : "Passive")</li>
+                                                <li>Movie</li>
+                                            </ul>
+                                            <h5><a asp-controller="AnimeDetails" asp-action="Detail" asp-route-id="@comm.AnimeId">@comm.Anime.Title</a></h5>
+                                            <span><i class="fa fa-eye"></i> @(comm.Anime.Views ?? 0) Views</span>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            </div> @* Sidebar sonu *@
+
+        </div>
+    </div>
+</section>
+
+<script>
+    function changeFilter(orderVal) {
+        var url = new URL(window.location.href);
+        url.searchParams.set("order", orderVal);
+        url.searchParams.set("page", "1");
+        window.location.href = url.href;
+    }
+</script>

@@ -1,0 +1,67 @@
+﻿@using AnimePortal.ViewModels
+@model UserProfileViewModel
+
+@{
+    ViewData["Title"] = "Profili Redaktə Et";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Profil Məlumatlarını Yenilə</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="text-center mb-4">
+                            <img src="@(string.IsNullOrEmpty(Model.AvatarUrl) ? "/images/default-avatar.png" : Model.AvatarUrl)"
+                                 class="rounded-circle img-thumbnail"
+                                 style="width: 150px; height: 150px; object-fit: cover;"
+                                 alt="Avatar">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Name" class="form-label">Ad</label>
+                                <input asp-for="Name" class="form-control" placeholder="Adınızı daxil edin" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Surname" class="form-label">Soyad</label>
+                                <input asp-for="Surname" class="form-control" placeholder="Soyadınızı daxil edin" />
+                                <span asp-validation-for="Surname" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">E-poçt Ünvanı</label>
+                            <input asp-for="Email" class="form-control" readonly />
+                            <small class="text-muted">E-poçt ünvanı dəyişdirilə bilməz.</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Yeni Profil Şəkli (URL)</label>
+                            <input asp-for="AvatarUrl" class="form-control" placeholder="Şəkil linkini bura yapışdırın" />
+                            <span asp-validation-for="AvatarUrl" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary me-md-2">Ləğv Et</a>
+                            <button type="submit" class="btn btn-success">Yadda Saxla</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

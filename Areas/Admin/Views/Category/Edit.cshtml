@@ -1,0 +1,16 @@
+﻿@model Category
+@{
+    Layout = "_AdminLayout";  // Admin layout istifadə olunur
+}
+<div class="container-fluid">
+    <form method="post">
+        <div class="form-group">
+            <label asp-for="CategoryName">Category Name  </label>
+            <input type="text" asp-for="CategoryName" class="form-control" />
+            <span asp-validation-for="CategoryName" class="text-danger"></span>
+        </div>
+        <input type="submit" value="Edit" class="btn btn-dark" />
+    </form>
+
+
+</div>

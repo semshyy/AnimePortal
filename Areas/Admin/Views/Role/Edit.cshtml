@@ -1,0 +1,21 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IdentityRole
+<div class="container-fluid">
+    <h2>Edit Role</h2>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Name">Role Name</label>
+            <input type="text" class="form-control" asp-for="Name" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <input type="submit" value="Save Changes" class="btn btn-dark" />
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+
+
+</div>

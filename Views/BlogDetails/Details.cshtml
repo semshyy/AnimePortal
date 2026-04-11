@@ -1,0 +1,170 @@
+﻿@model BlogDetailsVM
+
+<section class="blog-details spad">
+    <div class="container">
+        <div class="row d-flex justify-content-center">
+
+            <!-- TITLE -->
+            <div class="col-lg-8">
+                <div class="blog__details__title">
+                    <h6>Action, Magic <span>- @Model.Blog.Date.ToString("MMMM dd, yyyy")</span></h6>
+                    <h2>@Model.Blog.Title</h2>
+
+                    <div class="blog__details__social">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=@Context.Request.Scheme://@Context.Request.Host@Context.Request.Path"
+                           target="_blank" class="facebook">
+                            <i class="fa fa-facebook-square"></i> Facebook
+                        </a>
+
+                        <a href="https://pinterest.com/pin/create/button/?url=@Context.Request.Scheme://@Context.Request.Host@Context.Request.Path&media=@Model.Blog.ImageUrl"
+                           target="_blank" class="pinterest">
+                            <i class="fa fa-pinterest"></i> Pinterest
+                        </a>
+
+                        <a href="https://twitter.com/intent/tweet?url=@Context.Request.Scheme://@Context.Request.Host@Context.Request.Path&text=@Model.Blog.Title"
+                           target="_blank" class="twitter">
+                            <i class="fa fa-twitter-square"></i> Twitter
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMAGE -->
+            <div class="col-lg-12">
+                <div class="blog__details__pic">
+                    <img src="@Model.Blog.ImageUrl" alt="Blog Image">
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="col-lg-8">
+                <div class="blog__details__content">
+
+                    <div class="blog__details__text">
+                        <p>
+                            @Model.Blog.Description
+                        </p>
+                    </div>
+
+                    
+
+                    <div class="blog__details__comment" id="commentList">
+                        <h4>@(Model.Blog.Comments?.Count ?? 0) Comments</h4>
+
+                        @foreach (var comment in Model.Blog.Comments.OrderByDescending(c => c.CreatedAt))
+                        {
+                            <div class="blog__details__comment__item">
+                                <div class="anime__review__item__pic">
+                                    <img src="@(string.IsNullOrEmpty(comment.AppUser?.AvatarUrl) ? Url.Content("~/img/anime/review-1.jpg") : comment.AppUser.AvatarUrl)" alt="">
+                                </div>
+                                <div class="blog__details__comment__item__text">
+                                    <span>@comment.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                    <h5>@(comment.AppUser?.UserName ?? "Anonim")</h5>
+                                    <p>@comment.Content</p>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+
+                    <div class="blog__details__form">
+                        <h4>Leave A Comment</h4>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <form id="commentForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="blogId" value="@Model.Blog.Id" />
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <textarea name="message" placeholder="Message" required></textarea>
+                                        <button type="submit" class="site-btn">Send Message</button>
+                                    </div>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p>
+                                Şərh yazmaq üçün zəhmət olmasa
+                                <a asp-controller="Account" asp-action="Login" style="color: #e53637;">daxil olun</a>.
+                            </p>
+                        }
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<style>
+    /* Mətnin solundakı balaca oxu (üçbucağı) tamamilə silir */
+    .blog__details__comment__item__text::before {
+        display: none !important;
+    }
+
+    /* Ox silindiyi üçün mətnin sola yapışmaması üçün boşluq tənzimləməsi */
+    .blog__details__comment__item__text {
+        padding-left: 20px;
+    }
+
+    /* Profil şəklinin dairəvi olması üçün (əgər deyilsə) */
+    .anime__review__item__pic img {
+        border-radius: 50%;
+        object-fit: cover;
+    }
+</style>
+
+@section Script {
+    <script>
+        $(document).ready(function () {
+            $('#commentForm').submit(function (e) {
+                e.preventDefault();
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                var blogId = $('input[name="blogId"]').val();
+                var message = $('textarea[name="message"]').val();
+
+                $.ajax({
+                    url: '@Url.Action("AddComment", "BlogDetails")',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token,
+                        blogId: blogId,
+                        message: message
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            var newComment = `
+                                <div class="blog__details__comment__item">
+                                    <div class="blog__details__comment__item__text">
+                                        <span>Just now</span>
+                                        <h5>${response.user}</h5>
+                                        <p>${response.msg}</p>
+                                    </div>
+                                </div>`;
+
+                            // Yeni şərhi siyahıya əlavə et
+                            $('#commentList h4').after(newComment);
+
+                            // Mesaj qutusunu təmizlə
+                            $('textarea[name="message"]').val('');
+
+                            // ŞƏRH SAYĞACINI ARTIRMAQ:
+                            var countHeader = $('#commentList h4');
+                            var currentCount = parseInt(countHeader.text()) || 0;
+                            countHeader.text((currentCount + 1) + " Comments");
+
+                        } else {
+                            alert(response.error || "Xəta baş verdi!");
+                        }
+                    },
+                    error: function() {
+                        alert("Serverlə əlaqə kəsildi.");
+                    }
+                });
+            });
+        });
+    </script>
+}

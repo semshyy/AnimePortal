@@ -1,0 +1,94 @@
+﻿@using AnimePortal.ViewModels
+@model RegisterVM
+
+@* data-setbg hissəsini düzgün path ilə yazmağı unutma *@
+<section class="normal-breadcrumb set-bg" data-setbg="@Url.Content("~/img/normal-breadcrumb.jpg")">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="normal__breadcrumb__text">
+                    <h2>Sign Up</h2>
+                    <p>Welcome to the official Anime blog.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="signup spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="login__form">
+                    <h3>Sign Up</h3>
+
+                    @* 1. Formun hara gedəcəyini və metodunu mütləq yaz *@
+                    <form asp-controller="Register" asp-action="SignUp" method="post">
+                        @Html.AntiForgeryToken()
+
+                        @* 2. Xətaları göstərmək üçün bu div-i əlavə et *@
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="input__item">
+                            @* 3. asp-for istifadə et ki, məlumat RegisterVM-ə dolsun *@
+                            <input asp-for="Email" placeholder="Email address">
+                            <span class="icon_mail"></span>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+
+                        <div class="input__item">
+                            <input asp-for="Name" placeholder="Your Name">
+                            <span class="icon_profile"></span>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <span asp-validation-for="Name" class="text-danger"></span>
+
+                        <div class="input__item">
+                            <input asp-for="Surname" placeholder="Your Surname">
+                            <span class="icon_profile"></span>
+                            <span asp-validation-for="Surname" class="text-danger"></span>
+                        </div>
+                        <span asp-validation-for="Surname" class="text-danger"></span>
+
+                        <div class="input__item">
+                            <input asp-for="Password" type="password" placeholder="Password">
+                            <span class="icon_lock"></span>
+                            
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                        <div class="input__item">
+                            <input asp-for="ConfirmPassword" type="password" placeholder="Confirm Password">
+                            <span class="icon_lock"></span>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+
+
+                        <button type="submit" class="site-btn">Register Now</button>
+                    </form>
+
+                    <h5>Already have an account? <a asp-controller="Login" asp-action="Login">Log In!</a></h5>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="login__social__links">
+                    <h3>Login With:</h3>
+                    <ul>
+                        <li>
+                            <a asp-controller="Register"
+                               asp-action="ExternalLogin"
+                               asp-route-provider="Google"
+                               class="google">
+                                <i class="fa fa-google"></i> Sign in With Google
+                            </a>
+                        </li>
+                 
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Script {
+    @* Bu hissə xətaların (validation) anında görünməsi üçündür *@
+    <partial name="_ValidationScriptsPartial" />
+}

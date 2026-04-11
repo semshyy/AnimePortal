@@ -1,0 +1,66 @@
+﻿@using AnimePortal.Models
+@model Blog
+
+@{
+    ViewData["Title"] = "Create New Blog";
+}
+<div class="container-fluid">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg border-0 bg-dark text-white">
+                    <div class="card-header bg-danger text-center py-3">
+                        <h3 class="mb-0 text-uppercase">Create New Blog Post</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-area="Admin" asp-controller="Blog" asp-action="Create" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="mb-4">
+                                <label asp-for="Title" class="form-label fw-bold">Blog Title</label>
+                                <input asp-for="Title" class="form-control bg-secondary text-white border-0" placeholder="Enter title here..." />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Description" class="form-label fw-bold">Content</label>
+                                <textarea asp-for="Description" class="form-control bg-secondary text-white border-0" rows="10" placeholder="Write your blog content here..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="photo">Photo</label>
+                                <input type="file" id="photo" name="photo" class="form-control" />
+
+                            </div>
+                            <div class="mb-4">
+                                <label asp-for="Size" class="form-label fw-bold">Blog Size</label>
+                                <select asp-for="Size"
+                                        class="form-control bg-secondary text-white border-0"
+                                        asp-items="Html.GetEnumSelectList<BlogSize>()">
+                                </select>
+                                <span asp-validation-for="Size" class="text-danger small"></span>
+                            </div>
+
+
+                            <div class="d-flex justify-content-between align-items-center mt-4">
+                                <a asp-action="Index" class="btn btn-outline-light px-4">
+                                    <i class="fas fa-arrow-left"></i> Back to List
+                                </a>
+                                <button type="submit" class="btn btn-danger px-5 shadow">
+                                    <i class="fas fa-save"></i> Publish Post
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

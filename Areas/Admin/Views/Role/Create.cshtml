@@ -1,0 +1,10 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IdentityRole
+<div class="container-fluid">
+    <form method="post">
+        <label asp-for="Name">Role Name</label>
+        <input type="text" class="form-control" asp-for="Name" />
+        <input type="submit" value="Create" class="btn btn-dark" />
+
+    </form>
+</div>

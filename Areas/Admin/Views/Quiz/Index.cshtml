@@ -1,0 +1,73 @@
+﻿@model IEnumerable<Question>
+
+@{
+    ViewData["Title"] = "Sualların Siyahısı";
+}
+<div class="container-fluid">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Mövcud Suallar</h2>
+            <a asp-action="Create" class="btn btn-primary">Yeni Sual Əlavə Et</a>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">Hələ ki, heç bir sual əlavə olunmayıb.</div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var item in Model)
+                {
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">
+                                    <strong>Question:</strong> @item.Text
+                                </h5>
+                                <hr />
+                                <ul class="list-group">
+                                    @foreach (var option in item.Options)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center @(option.IsCorrect ? "list-group-item-success" : "")">
+                                            @option.Text
+                                            @if (option.IsCorrect)
+                                            {
+                                                <span class="badge bg-success rounded-pill">Correct answer</span>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-end">
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Bu sualı silmək istədiyinizdən əminsiniz?');" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger mx-1">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Edit</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+</div>
+
+<style>
+    .list-group-item-success {
+        border-left: 5px solid #198754;
+        font-weight: bold;
+    }
+
+    .card {
+        transition: transform 0.2s;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+</style>

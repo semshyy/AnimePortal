@@ -1,0 +1,82 @@
+﻿@model AnimeImage
+@{
+    ViewData["Title"] = "Qalereya İdarəetməsi";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Admin layoutun varsa onu yaz
+}
+
+<div class="container mt-5" style="padding-top: 100px; padding-bottom: 100px;">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card bg-dark text-white p-4" style="border: 1px solid #333;">
+                <h4 class="mb-4">Yeni Şəkil Əlavə Et</h4>
+                <form asp-action="Create" enctype="multipart/form-data" method="post">
+                    @* AnimeId-ni gizli şəkildə göndəririk *@
+                    <input type="hidden" name="animeId" value="@ViewBag.AnimeId" />
+
+                    <div class="form-group mb-4">
+                        <label class="mb-2">Fayl seçin:</label>
+                        <input type="file" name="photo" class="form-control-file form-control" required accept="image/*" />
+                        <small class="text-muted">Tövsiyə olunan ölçü: 1920x1080</small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger">Yüklə</button>
+                        <a asp-controller="AnimeDetails" asp-action="More" asp-route-id="@ViewBag.AnimeId" class="btn btn-outline-light">Səhifəyə Bax</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card bg-dark text-white p-4" style="border: 1px solid #333;">
+                <h4 class="mb-4">Mövcud Qalereya</h4>
+                <div class="row">
+                    @* Əgər Controller-dən mövcud şəkilləri göndərmisənsə bura gələcək *@
+                    @if (ViewBag.ExistingImages != null)
+                    {
+                        foreach (var img in (List<AnimeImage>)ViewBag.ExistingImages)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="position-relative">
+                                    <img src="@img.ImageUrl" class="img-fluid rounded" style="height: 120px; width: 100%; object-fit: cover; border: 1px solid #444;">
+                                    <a asp-action="Delete" asp-route-id="@img.Id"
+                                       onclick="return confirm('Bu şəkli silmək istədiyinizə əminsiniz?')"
+                                       class="btn btn-sm btn-danger position-absolute" style="top: 5px; right: 5px;">
+                                        <i class="fa fa-trash"></i> Sil
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Hələ şəkil yüklənilməyib.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Admin panel tünd mövzu dizaynı */
+    body {
+        background-color: #0b0c2a;
+    }
+
+    .card {
+        border-radius: 15px;
+    }
+
+    .form-control {
+        background-color: #1d1e3e;
+        border: 1px solid #333;
+        color: white;
+    }
+
+        .form-control:focus {
+            background-color: #1d1e3e;
+            color: white;
+            border-color: #e53637;
+        }
+</style>

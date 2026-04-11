@@ -1,0 +1,242 @@
+﻿@model Episode
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!-- Breadcrumb Begin -->
+<div class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__links">
+                    @* 1. Ana səhifəyə keçid *@
+                    <a asp-controller="Home" asp-action="Index"><i class="fa fa-home"></i> Home</a>
+
+                    @* 2. Ümumi Kateqoriyalar səhifəsinə keçid *@
+                    <a asp-controller="Category" asp-action="Index">Categories</a>
+
+                    @* 3. Animenin aid olduğu ilk kateqoriya (Və ya konkret biri) *@
+                    @if (Model.Anime?.AnimeCategories != null && Model.Anime.AnimeCategories.Any())
+                    {
+                        var firstCat = Model.Anime.AnimeCategories.FirstOrDefault()?.Category;
+                        if (firstCat != null)
+                        {
+                            <a asp-controller="Category" asp-action="Details" asp-route-id="@firstCat.Id">@firstCat.CategoryName</a>
+                        }
+                    }
+
+                    @* Animenin adı - Style əlavə etdik ki, mütləq görünsün *@
+                    <span style="color: #ffffff;">@Model.Anime?.Title</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+<!-- Anime Section Begin -->
+<section class="anime-details spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="anime__video__player">
+                    <video id="player" playsinline controls data-poster="@Model.Anime?.ImageUrl">
+                        @* Burada sənin Episode modelindəki VideoUrl-i istifadə edirik *@
+                        <source src="@Model.VideoUrl" type="video/mp4" />
+
+                        @* Əgər altyazı yoxdursa bu hissəni silə və ya bazadan gətirə bilərsən *@
+                        <track kind="captions" label="English captions" src="#" srclang="en" default />
+                    </video>
+                </div>
+                <div class="anime__details__episodes">
+                    <div class="section-title">
+                        <h5>List Name</h5>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.Anime?.Episodes != null && Model.Anime.Episodes.Any())
+                        {
+                            @foreach (var ep in Model.Anime.Episodes.OrderBy(e => e.EpisodeNumber))
+                            {
+                                <a asp-controller="AnimeWatching"
+                                   asp-action="Watch"
+                                   asp-route-animeId="@ep.AnimeId"
+                                   asp-route-episodeId="@ep.Id"
+                                   class="btn btn-sm @(Model.Id == ep.Id ? "btn-primary" : "btn-outline-secondary") episode-box">
+                                    @ep.Title
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <p style="color: #b7b7b7; margin-left: 20px;">Hələ ki, bölüm əlavə edilməyib.</p>
+                        }
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8 col-md-8">
+                @* Reviews Bölümü *@
+                <div class="anime__details__review">
+                    <div class="section-title">
+                        <h5>Reviews</h5>
+                    </div>
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                        {
+                            bool hasSpoiler = comment.Content.StartsWith("[SPOILER]");
+                            string displayContent = hasSpoiler ? comment.Content.Replace("[SPOILER]", "") : comment.Content;
+
+                            <div class="anime__review__item">
+                                <div class="anime__review__item__pic">
+                                    <img src="@(string.IsNullOrEmpty(comment.AppUser?.AvatarUrl) ? Url.Content("~/img/anime/review-1.jpg") : comment.AppUser.AvatarUrl)" alt="">
+                                </div>
+                                <div class="anime__review__item__text">
+                                    <h6>@(comment.AppUser?.UserName ?? "Anonim") - <span>@comment.CreatedAt.ToString("dd MMM yyyy HH:mm")</span></h6>
+
+                                    @if (hasSpoiler)
+                                    {
+                                        <div class="spoiler-wrapper">
+                                            <p class="spoiler-text" style="display: none; color: #ff2d33;">@displayContent</p>
+                                            <button class="btn btn-sm btn-outline-danger mt-2" onclick="showSpoiler(this)">
+                                                <i class="fa fa-warning"></i> Spoiler alert! Click to reveal.
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p>@displayContent</p>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color:white; font-style: italic;">No comments</p>
+                    }
+                </div>
+
+                @* Comment Form *@
+                <div class="anime__details__form">
+                    <div class="section-title">
+                        <h5>Your Comment</h5>
+                    </div>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form id="commentForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" id="animeId" value="@Model.AnimeId" />
+                            <input type="hidden" id="episodeId" value="@Model.Id" />
+
+                            <textarea id="messageText" placeholder="Your Comment" required></textarea>
+                            <button type="button" id="btnSend" class="site-btn">
+                                <i class="fa fa-location-arrow"></i> Review
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div style="text-align: center; padding: 20px; border: 1px dashed #e53637;">
+                            <p style="color: white;">Şərh yazmaq üçün giriş etməlisiniz.</p>
+                            <a asp-controller="Auth" asp-action="Login" class="site-btn">LOGIN</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Script {
+    <script>
+        function showSpoiler(btn) {
+            // Düymənin yanındakı gizli <p> elementini göstəririk
+            var text = btn.parentElement.querySelector('.spoiler-text');
+            text.style.display = 'block';
+            // Düyməni gizlədirik
+            btn.style.display = 'none';
+        }
+    </script>
+    <script>
+        $(document).ready(function () {
+            $("#btnSend").on("click", function (e) {
+                e.preventDefault();
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                var aId = $("#animeId").val();
+                var epId = $("#episodeId").val();
+                var msg = $("#messageText").val();
+
+                if (!msg || msg.trim() === "") {
+                    alert("Please write your comment");
+                    return;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: "/AnimeWatching/AddComment",
+                    data: {
+                        "__RequestVerificationToken": token,
+                        "AnimeId": parseInt(aId),
+                        "EpisodeId": parseInt(epId),
+                        "Message": msg
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function (xhr) {
+                        alert("Error " + xhr.status);
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+                $(document).ready(function () {
+            $("#btnSend").click(function () {
+                var btn = $(this);
+                var message = $("#messageText").val();
+
+                if (!message) {
+                    alert("Zəhmət olmasa rəy yazın.");
+                    return;
+                }
+
+                // Düyməni dondururuq ki, AI yoxlayarkən ard-arda basılmasın
+                btn.prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Checking...');
+
+                var formData = {
+                    AnimeId: $("#animeId").val(),
+                    EpisodeId: $("#episodeId").val(),
+                    Message: message,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                };
+
+                $.ajax({
+                    url: "/AnimeDetails/AddComment", // Controller adını dəqiqləşdir
+                    type: "POST",
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            // Rəy uğurla əlavə olunduqda səhifəni yeniləyirik
+                            // Çünki AI-ın [SPOILER] etiketini qoyub-qoymadığını görməliyik
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                            btn.prop("disabled", false).html('<i class="fa fa-location-arrow"></i> Review');
+                        }
+                    },
+                    error: function () {
+                        alert("Xəta baş verdi!");
+                        btn.prop("disabled", false).html('<i class="fa fa-location-arrow"></i> Review');
+                    }
+                });
+            });
+        });
+    </script>
+}
+<!-- Anime Section End -->

@@ -1,0 +1,43 @@
+﻿@model AnimePortal.Models.Episode
+<div class="container-fluid">
+    <h2>Edit Episode</h2>
+
+    <form method="post" enctype="multipart/form-data" asp-action="Edit" asp-route-id="@Model.Id">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="VideoUrl" />
+        <input type="hidden" asp-for="Anime" />
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input type="text" asp-for="Title" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="EpisodeNumber"></label>
+            <input type="number" asp-for="EpisodeNumber" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label>Anime</label>
+            <select asp-for="AnimeId" class="form-control" asp-items="ViewBag.Animes"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Current Video</label>
+            @if (!string.IsNullOrEmpty(Model.VideoUrl))
+            {
+                <video width="250" controls>
+                    <source src="@Model.VideoUrl" type="video/mp4">
+                </video>
+            }
+        </div>
+
+        <div class="form-group">
+            <label>Change Video</label>
+            <input type="file" name="videoFile" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success mt-2">Save</button>
+        <a asp-action="Index" class="btn btn-secondary mt-2">Cancel</a>
+    </form>
+
+</div>
